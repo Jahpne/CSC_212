@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LogicLab CBT — Digital Logic & Design Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════════════
+   ROOT & RESET
+════════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#0b0e14;
+  --ink2:#141820;
+  --ink3:#1c222e;
+  --line:#232b3a;
+  --line2:#2d3848;
+  --gold:#f0c040;
+  --gold2:#e6a800;
+  --blue:#3b82f6;
+  --green:#22c55e;
+  --red:#ef4444;
+  --amber:#f59e0b;
+  --text:#dde4f0;
+  --muted:#6b7a99;
+  --dim:#3d4a60;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',cursive;
+  --body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--text);font-family:var(--body);overflow-x:hidden;}
+button{cursor:pointer;font-family:var(--body);border:none;outline:none;}
+input{font-family:var(--body);}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--ink);}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:3px;}
+
+/* ════════════════════════════════════════
+   SCREENS
+════════════════════════════════════════ */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ════════════════════════════════════════
+   LANDING PAGE
+════════════════════════════════════════ */
+#screen-landing{
+  background:var(--ink);
+  position:relative;
+  overflow:hidden;
+}
+
+/* animated circuit grid bg */
+#screen-landing::before{
+  content:'';
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* glow blob */
+.glow-blob{
+  position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;
+}
+.blob1{width:600px;height:600px;background:rgba(59,130,246,.08);top:-200px;right:-100px;}
+.blob2{width:400px;height:400px;background:rgba(240,192,64,.06);bottom:100px;left:-100px;}
+
+/* NAVBAR */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:0 5%;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(11,14,20,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+}
+.nav-brand{
+  display:flex;align-items:center;gap:10px;
+}
+.nav-logo{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--blue),#6366f1);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:18px;color:#fff;letter-spacing:0;
+}
+.nav-name{font-family:var(--display);font-size:22px;letter-spacing:2px;color:#fff;}
+.nav-name span{color:var(--gold);}
+.nav-pills{display:flex;gap:6px;}
+.nav-pill{
+  padding:6px 16px;border-radius:50px;font-size:13px;font-weight:500;
+  background:var(--ink3);border:1px solid var(--line);color:var(--muted);
+  transition:.15s;
+}
+.nav-pill:hover,.nav-pill.active{background:rgba(59,130,246,.15);border-color:var(--blue);color:var(--blue);}
+.nav-cta{
+  padding:8px 22px;border-radius:8px;font-size:14px;font-weight:700;
+  background:var(--gold);color:var(--ink);letter-spacing:.3px;
+  transition:.15s;
+}
+.nav-cta:hover{background:var(--gold2);transform:translateY(-1px);}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:100px 5% 60px;
+  position:relative;z-index:1;
+}
+.hero-inner{max-width:1200px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.hero-left{}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.25);
+  border-radius:50px;padding:5px 14px 5px 8px;
+  font-size:12px;font-weight:500;color:var(--gold);letter-spacing:.5px;
+  margin-bottom:24px;
+}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-title{
+  font-family:var(--display);
+  font-size:clamp(52px,7vw,88px);
+  line-height:.95;
+  color:#fff;
+  letter-spacing:2px;
+  margin-bottom:8px;
+}
+.hero-title .accent{color:var(--gold);}
+.hero-title .blue{color:var(--blue);}
+.hero-sub{
+  font-size:clamp(15px,1.5vw,18px);color:var(--muted);
+  line-height:1.7;max-width:480px;margin:20px 0 36px;font-weight:300;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.btn-hero-primary{
+  padding:14px 32px;border-radius:10px;font-size:15px;font-weight:700;
+  background:var(--gold);color:var(--ink);letter-spacing:.3px;
+  transition:.2s;display:flex;align-items:center;gap:8px;
+}
+.btn-hero-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 30px rgba(240,192,64,.25);}
+.btn-hero-secondary{
+  padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;
+  background:transparent;border:1.5px solid var(--line2);color:var(--text);
+  transition:.2s;
+}
+.btn-hero-secondary:hover{border-color:var(--blue);color:var(--blue);}
+.hero-stats{display:flex;gap:32px;margin-top:40px;}
+.hero-stat{}
+.hero-stat-num{font-family:var(--display);font-size:36px;color:#fff;letter-spacing:1px;}
+.hero-stat-num span{color:var(--gold);}
+.hero-stat-label{font-size:12px;color:var(--muted);letter-spacing:.5px;margin-top:2px;}
+
+/* HERO RIGHT — exam preview card */
+.hero-right{position:relative;}
+.preview-card{
+  background:var(--ink2);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.5);
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.preview-topbar{
+  background:var(--ink3);border-bottom:1px solid var(--line);
+  padding:12px 16px;display:flex;align-items:center;gap:10px;
+}
+.preview-dots{display:flex;gap:6px;}
+.preview-dots span{width:11px;height:11px;border-radius:50%;}
+.preview-dots span:nth-child(1){background:#ef4444;}
+.preview-dots span:nth-child(2){background:#f59e0b;}
+.preview-dots span:nth-child(3){background:#22c55e;}
+.preview-title-bar{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.preview-timer-badge{
+  margin-left:auto;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);
+  border-radius:6px;padding:3px 10px;font-family:var(--mono);font-size:12px;color:#ef4444;
+}
+.preview-body{padding:20px;}
+.preview-section{font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:700;margin-bottom:10px;text-transform:uppercase;}
+.preview-q{font-size:14px;font-weight:600;color:#fff;line-height:1.5;margin-bottom:16px;}
+.preview-opts{display:flex;flex-direction:column;gap:8px;}
+.preview-opt{
+  padding:10px 14px;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--muted);
+  display:flex;align-items:center;gap:10px;
+}
+.preview-opt.sel{border-color:var(--green);background:rgba(34,197,94,.08);color:var(--green);}
+.preview-opt.wrong{border-color:var(--red);background:rgba(239,68,68,.08);color:var(--red);}
+.preview-key{
+  width:22px;height:22px;border-radius:5px;border:1px solid currentColor;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;
+}
+.preview-prog{
+  margin-top:16px;background:var(--line);border-radius:4px;height:4px;overflow:hidden;
+}
+.preview-prog-fill{height:100%;width:42%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:4px;}
+.preview-prog-text{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:6px;}
+
+/* FEATURES SECTION */
+.features{
+  padding:80px 5%;position:relative;z-index:1;
+  border-top:1px solid var(--line);
+}
+.section-header{text-align:center;margin-bottom:56px;}
+.section-tag{
+  display:inline-block;font-size:11px;letter-spacing:3px;color:var(--gold);
+  font-weight:700;text-transform:uppercase;margin-bottom:12px;
+}
+.section-title{font-family:var(--display);font-size:clamp(36px,5vw,56px);color:#fff;letter-spacing:2px;}
+.section-sub{font-size:15px;color:var(--muted);max-width:500px;margin:12px auto 0;line-height:1.7;}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:1100px;margin:0 auto;}
+.feat-card{
+  background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:28px;
+  transition:.2s;position:relative;overflow:hidden;
+}
+.feat-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(59,130,246,.05) 0%,transparent 60%);
+  opacity:0;transition:.2s;
+}
+.feat-card:hover{border-color:var(--line2);transform:translateY(-3px);}
+.feat-card:hover::before{opacity:1;}
+.feat-icon{
+  width:44px;height:44px;border-radius:10px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.feat-card h3{font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;}
+.feat-card p{font-size:13px;color:var(--muted);line-height:1.65;}
+
+/* TOPICS SECTION */
+.topics-section{
+  padding:80px 5%;background:var(--ink2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  position:relative;z-index:1;
+}
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1100px;margin:0 auto;}
+.topic-chip{
+  background:var(--ink);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;display:flex;align-items:center;gap:10px;
+  font-size:13px;color:var(--text);font-weight:500;
+  transition:.15s;
+}
+.topic-chip:hover{border-color:var(--blue);color:var(--blue);}
+.topic-chip .t-num{
+  background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.2);
+  border-radius:6px;padding:2px 8px;font-family:var(--mono);font-size:11px;color:var(--blue);
+  flex-shrink:0;
+}
+
+/* CTA SECTION */
+.cta-section{
+  padding:100px 5%;text-align:center;position:relative;z-index:1;
+}
+.cta-card{
+  max-width:700px;margin:0 auto;
+  background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(240,192,64,.05));
+  border:1px solid rgba(59,130,246,.2);border-radius:20px;padding:60px 40px;
+}
+.cta-card h2{font-family:var(--display);font-size:clamp(36px,5vw,52px);color:#fff;letter-spacing:2px;margin-bottom:12px;}
+.cta-card p{font-size:15px;color:var(--muted);margin-bottom:32px;line-height:1.7;}
+.btn-cta{
+  padding:16px 44px;border-radius:10px;font-size:16px;font-weight:700;
+  background:var(--gold);color:var(--ink);letter-spacing:.5px;
+  transition:.2s;display:inline-block;
+}
+.btn-cta:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 10px 40px rgba(240,192,64,.3);}
+
+/* FOOTER */
+.site-footer{
+  padding:24px 5%;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;color:var(--dim);flex-wrap:wrap;gap:8px;
+}
+
+/* ════════════════════════════════════════
+   EXAM SCREEN
+════════════════════════════════════════ */
+#screen-exam{
+  background:var(--ink);
+}
+.exam-topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:56px;
+  background:rgba(11,14,20,.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 20px;gap:16px;
+}
+.exam-brand{font-family:var(--display);font-size:20px;color:var(--gold);letter-spacing:2px;}
+.exam-course{font-size:12px;color:var(--muted);border-left:1px solid var(--line);padding-left:16px;font-weight:500;}
+.exam-spacer{flex:1;}
+.exam-timer{
+  display:flex;align-items:center;gap:8px;
+  background:var(--ink2);border:1px solid var(--line);border-radius:8px;
+  padding:6px 14px;
+}
+.exam-timer-label{font-size:10px;letter-spacing:2px;color:var(--muted);font-family:var(--mono);}
+#exam-timer{font-family:var(--mono);font-size:18px;font-weight:700;color:#fff;}
+#exam-timer.warn{color:var(--amber);}
+#exam-timer.danger{color:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.exam-progress-strip{
+  position:fixed;top:56px;left:0;right:0;z-index:199;
+  height:3px;background:var(--line);
+}
+.exam-progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width .3s;}
+
+/* EXAM LAYOUT */
+.exam-layout{
+  display:flex;min-height:100vh;padding-top:59px;
+}
+
+/* LEFT: QUESTION MAP */
+.exam-sidebar{
+  width:240px;flex-shrink:0;
+  border-right:1px solid var(--line);
+  padding:20px 16px;
+  position:fixed;top:59px;bottom:0;overflow-y:auto;
+  background:var(--ink2);
+}
+.sidebar-title{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:14px;}
+.q-palette{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:20px;}
+.q-btn{
+  aspect-ratio:1;border-radius:7px;border:1.5px solid var(--line);
+  background:var(--ink);font-family:var(--mono);font-size:11px;color:var(--dim);
+  transition:.12s;display:flex;align-items:center;justify-content:center;
+}
+.q-btn:hover{border-color:var(--blue);color:var(--blue);}
+.q-btn.current{border-color:var(--blue);background:rgba(59,130,246,.15);color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.1);}
+.q-btn.done{border-color:var(--dim);background:rgba(59,130,246,.08);color:var(--text);}
+.q-btn.correct-done{border-color:var(--green);background:rgba(34,197,94,.1);color:var(--green);}
+.q-btn.wrong-done{border-color:var(--red);background:rgba(239,68,68,.1);color:var(--red);}
+
+.legend{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+.sidebar-stats{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;}
+.sidebar-stat{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+.sidebar-stat-label{font-size:11px;color:var(--muted);}
+.sidebar-stat-val{font-family:var(--mono);font-size:12px;font-weight:700;}
+
+.btn-submit-sidebar{
+  width:100%;margin-top:16px;padding:12px;border-radius:8px;
+  background:var(--red);color:#fff;font-size:13px;font-weight:700;
+  letter-spacing:.5px;transition:.15s;border:none;
+}
+.btn-submit-sidebar:hover{background:#dc2626;transform:translateY(-1px);}
+
+/* MAIN QUESTION PANEL */
+.exam-main{
+  flex:1;margin-left:240px;
+  padding:28px 40px 100px;
+  max-width:900px;
+}
+
+/* section label */
+.q-section-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:700;
+  text-transform:uppercase;margin-bottom:16px;
+}
+.q-section-tag::before{content:'';width:20px;height:2px;background:var(--blue);}
+
+/* question header */
+.q-header{display:flex;align-items:baseline;gap:12px;margin-bottom:20px;}
+.q-num{font-family:var(--display);font-size:52px;color:var(--line2);letter-spacing:2px;line-height:1;}
+.q-of{font-size:13px;color:var(--muted);font-family:var(--mono);}
+
+/* question text box */
+.q-box{
+  background:var(--ink2);border:1px solid var(--line);border-radius:14px;
+  padding:28px 32px;margin-bottom:24px;
+  animation:slideIn .2s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.q-text{font-size:17px;color:#fff;line-height:1.75;font-weight:500;}
+.q-text code{
+  background:#0d1525;border:1px solid var(--line);border-radius:5px;
+  padding:2px 8px;font-family:var(--mono);font-size:14px;color:#7dd3fc;
+}
+
+/* options */
+.options-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.option-btn{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--ink2);
+  text-align:left;color:var(--text);font-size:15px;
+  transition:.15s;width:100%;
+  animation:slideIn .2s ease;
+}
+.option-btn:hover:not(.locked){
+  border-color:rgba(59,130,246,.5);
+  background:rgba(59,130,246,.05);
+  transform:translateX(3px);
+}
+.option-btn.selected{
+  border-color:var(--blue);background:rgba(59,130,246,.08);color:#fff;
+}
+.option-btn.correct{
+  border-color:var(--green);background:rgba(34,197,94,.08);color:var(--green);
+}
+.option-btn.incorrect{
+  border-color:var(--red);background:rgba(239,68,68,.08);color:var(--red);
+}
+.option-btn.locked{cursor:default;}
+.option-btn.show-correct{
+  border-color:rgba(34,197,94,.4);
+  background:rgba(34,197,94,.04);
+}
+.opt-label{
+  width:30px;height:30px;border-radius:7px;border:1.5px solid currentColor;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;font-weight:700;flex-shrink:0;
+  transition:.15s;
+}
+.option-btn.selected .opt-label{background:var(--blue);border-color:var(--blue);color:#fff;}
+.option-btn.correct .opt-label{background:var(--green);border-color:var(--green);color:#fff;}
+.option-btn.incorrect .opt-label{background:var(--red);border-color:var(--red);color:#fff;}
+.opt-text{flex:1;line-height:1.5;}
+.opt-badge{
+  margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;
+  border-radius:4px;flex-shrink:0;font-family:var(--mono);
+}
+.badge-correct{background:rgba(34,197,94,.15);color:var(--green);}
+.badge-wrong{background:rgba(239,68,68,.15);color:var(--red);}
+
+/* explanation box */
+.explanation-box{
+  background:#0d1525;border-left:3px solid var(--blue);border-radius:0 10px 10px 0;
+  padding:18px 22px;margin-bottom:24px;
+  animation:slideIn .2s ease;display:none;
+}
+.explanation-box.visible{display:block;}
+.exp-label{font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:700;text-transform:uppercase;margin-bottom:8px;}
+.exp-text{font-size:14px;color:#94a3b8;line-height:1.75;}
+.exp-text strong{color:var(--blue);}
+
+/* BOTTOM NAV */
+.exam-bottom-nav{
+  position:fixed;bottom:0;left:240px;right:0;
+  background:rgba(11,14,20,.95);backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);
+  padding:12px 40px;
+  display:flex;align-items:center;gap:12px;
+  z-index:150;
+}
+.btn-nav{
+  padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;
+  border:1.5px solid var(--line);background:var(--ink2);color:var(--text);
+  transition:.15s;
+}
+.btn-nav:hover:not(:disabled){border-color:var(--blue);color:var(--blue);}
+.btn-nav:disabled{opacity:.3;cursor:not-allowed;}
+.btn-nav.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+.btn-nav.primary:hover:not(:disabled){background:#2563eb;}
+.nav-spacer{flex:1;}
+.nav-q-indicator{font-family:var(--mono);font-size:13px;color:var(--muted);}
+
+/* ════════════════════════════════════════
+   RESULTS SCREEN
+════════════════════════════════════════ */
+#screen-results{
+  background:var(--ink);
+  padding-top:0;
+}
+.results-topbar{
+  height:64px;background:rgba(11,14,20,.95);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 5%;gap:16px;
+  position:sticky;top:0;z-index:100;
+}
+.results-layout{max-width:1100px;margin:0 auto;padding:48px 5% 80px;}
+
+
+/* hero banner */
+.result-hero{
+  background:var(--ink2);border:1px solid var(--line);border-radius:20px;
+  padding:48px;display:flex;align-items:center;gap:48px;margin-bottom:32px;
+  flex-wrap:wrap;
+}
+.result-ring-wrap{position:relative;flex-shrink:0;}
+.result-ring{
+  width:180px;height:180px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.result-ring svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+.result-ring-inner{text-align:center;position:relative;z-index:1;}
+.result-pct{font-family:var(--display);font-size:48px;color:#fff;letter-spacing:1px;line-height:1;}
+.result-pct-label{font-size:11px;color:var(--muted);letter-spacing:2px;font-family:var(--mono);}
+.result-info{flex:1;min-width:240px;}
+.result-grade{
+  display:inline-block;font-family:var(--display);font-size:42px;letter-spacing:3px;
+  margin-bottom:8px;
+}
+.result-verdict{font-size:18px;color:#fff;font-weight:600;margin-bottom:12px;}
+.result-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:24px;}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.btn-result{
+  padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;
+  border:1.5px solid var(--line);background:var(--ink2);color:var(--text);
+  transition:.15s;
+}
+.btn-result:hover{border-color:var(--blue);color:var(--blue);}
+.btn-result.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+.btn-result.primary:hover{background:#2563eb;}
+.btn-result.gold{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.btn-result.gold:hover{background:var(--gold2);}
+
+/* stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+.stat-card{
+  background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:20px;text-align:center;
+}
+.stat-card-num{font-family:var(--display);font-size:40px;letter-spacing:1px;}
+.stat-card-label{font-size:11px;color:var(--muted);letter-spacing:1.5px;font-weight:600;text-transform:uppercase;margin-top:4px;}
+
+/* section breakdown */
+.breakdown-title{font-family:var(--display);font-size:28px;color:#fff;letter-spacing:1px;margin-bottom:20px;}
+.breakdown-list{display:flex;flex-direction:column;gap:10px;margin-bottom:32px;}
+.breakdown-item{
+  background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:14px 20px;
+  display:flex;align-items:center;gap:16px;
+}
+.breakdown-name{flex:1;font-size:14px;font-weight:600;color:var(--text);}
+.breakdown-bar-wrap{width:200px;background:var(--line);border-radius:4px;height:6px;overflow:hidden;}
+.breakdown-bar{height:100%;border-radius:4px;transition:.6s;}
+.breakdown-score{font-family:var(--mono);font-size:13px;font-weight:700;width:60px;text-align:right;}
+
+/* review table */
+.review-title{font-family:var(--display);font-size:28px;color:#fff;letter-spacing:1px;margin-bottom:20px;}
+.review-table{display:flex;flex-direction:column;gap:8px;}
+.review-row{
+  background:var(--ink2);border:1px solid var(--line);border-radius:10px;
+  padding:14px 18px;display:flex;gap:14px;align-items:flex-start;
+}
+.review-row.pass{border-left:3px solid var(--green);}
+.review-row.fail{border-left:3px solid var(--red);}
+.review-row.skip{border-left:3px solid var(--dim);}
+.review-num{font-family:var(--mono);font-size:12px;color:var(--muted);flex-shrink:0;padding-top:2px;}
+.review-content{flex:1;}
+.review-q{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:6px;}
+.review-answers{display:flex;gap:12px;flex-wrap:wrap;}
+.review-ans-chip{
+  font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:5px;
+}
+.chip-correct{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2);}
+.chip-wrong{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2);}
+.chip-skip{background:rgba(107,122,153,.12);color:var(--muted);border:1px solid var(--line);}
+.review-status{flex-shrink:0;font-size:18px;}
+
+/* mobile */
+@media(max-width:768px){
+  .hero-inner{grid-template-columns:1fr;gap:40px;}
+  .hero-right{display:none;}
+  .hero-stats{flex-wrap:wrap;gap:20px;}
+  .exam-sidebar{display:none;}
+  .exam-main{margin-left:0;padding:20px 16px 80px;}
+  .exam-bottom-nav{left:0;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .result-hero{flex-direction:column;align-items:flex-start;gap:28px;}
+  .breakdown-bar-wrap{width:120px;}
+  .nav-pills{display:none;}
+}
+</style>
+</head>
+<body>
+<!-- ══════════════════════════════════════════
+     SCREEN 1: LANDING
+══════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="glow-blob blob1"></div>
+  <div class="glow-blob blob2"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">L</div>
+      <div class="nav-name">Logic<span>Lab</span></div>
+    </div>
+    <div class="nav-pills">
+      <button class="nav-pill active">Home</button>
+      <button class="nav-pill" onclick="startExam()">Exam</button>
+    </div>
+    <button class="nav-cta" onclick="startExam()">Start Exam →</button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-tag">
+          <span class="hero-tag-dot"></span>
+          CSC 211 · Digital Logic & Design
+        </div>
+        <h1 class="hero-title">
+          DIGITAL<br>
+          <span class="accent">LOGIC</span><br>
+          <span class="blue">CBT EXAM</span>
+        </h1>
+        <p class="hero-sub">
+          70 of the hardest exam questions drawn directly from your Sequential Logic notes and Marcovitz's <em>Introduction to Logic Design</em>. Built to prepare you for the real thing.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-hero-primary" onclick="startExam()">
+            <span>⚡</span> Begin Exam
+          </button>
+          <button class="btn-hero-secondary" onclick="scrollToTopics()">View Topics ↓</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-num">70<span>Q</span></div>
+            <div class="hero-stat-label">QUESTIONS</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">90<span>M</span></div>
+            <div class="hero-stat-label">MINUTES</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">10<span>+</span></div>
+            <div class="hero-stat-label">TOPICS</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="preview-card">
+          <div class="preview-topbar">
+            <div class="preview-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="preview-title-bar">logiclab-cbt · exam session</div>
+            <div class="preview-timer-badge">⏱ 67:32</div>
+          </div>
+          <div class="preview-body">
+            <div class="preview-section">Flip-Flops</div>
+            <div class="preview-q">What is the characteristic equation of the JK flip-flop?</div>
+            <div class="preview-opts">
+              <div class="preview-opt wrong">
+                <div class="preview-key">A</div>Q(t+1) = J + K'Q
+              </div>
+              <div class="preview-opt sel">
+                <div class="preview-key">B</div>Q(t+1) = JQ̄ + K'Q ✓
+              </div>
+              <div class="preview-opt">
+                <div class="preview-key">C</div>Q(t+1) = J ⊕ K
+              </div>
+              <div class="preview-opt">
+                <div class="preview-key">D</div>Q(t+1) = J·Q + K·Q'
+              </div>
+            </div>
+            <div class="preview-prog"><div class="preview-prog-fill"></div></div>
+            <div class="preview-prog-text">30 / 70 answered · 42%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="section-header">
+      <div class="section-tag">Why LogicLab</div>
+      <h2 class="section-title">BUILT FOR SERIOUS PREP</h2>
+      <p class="section-sub">Everything you need to simulate real exam pressure and identify your weak spots.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(59,130,246,.12);">⏱</div>
+        <h3>90-Minute Countdown</h3>
+        <p>Real exam pressure with a live countdown timer that warns you when time is running out.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(240,192,64,.12);">💡</div>
+        <h3>Instant Explanations</h3>
+        <p>Every question has a detailed explanation with the key formula or concept highlighted.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(34,197,94,.12);">📊</div>
+        <h3>Score Analytics</h3>
+        <p>Get a full breakdown by topic section so you know exactly where to focus your revision.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(239,68,68,.12);">🗺</div>
+        <h3>Question Map</h3>
+        <p>Visual question palette lets you jump to any question and track answered vs unanswered.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(168,85,247,.12);">📚</div>
+        <h3>Textbook-Sourced</h3>
+        <p>Questions drawn from Marcovitz's Logic Design 3rd Ed. and your Sequential Logic notes.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(236,72,153,.12);">🔄</div>
+        <h3>Full Review Mode</h3>
+        <p>After submission, review every question with your answer, the correct answer, and explanation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Topics -->
+  <section class="topics-section" id="topics">
+    <div class="section-header">
+      <div class="section-tag">Syllabus Coverage</div>
+      <h2 class="section-title">TOPICS COVERED</h2>
+      <p class="section-sub">All major areas of CSC 211 Digital Logic & Design are tested.</p>
+    </div>
+    <div class="topics-grid">
+      <div class="topic-chip"><span class="t-num">8Q</span>Boolean Algebra & Gates</div>
+      <div class="topic-chip"><span class="t-num">7Q</span>Karnaugh Maps</div>
+      <div class="topic-chip"><span class="t-num">7Q</span>Combinational Circuits</div>
+      <div class="topic-chip"><span class="t-num">7Q</span>Latches & SR Circuits</div>
+      <div class="topic-chip"><span class="t-num">10Q</span>Flip-Flops (SR/D/JK/T)</div>
+      <div class="topic-chip"><span class="t-num">7Q</span>Sequential Circuit Analysis</div>
+      <div class="topic-chip"><span class="t-num">7Q</span>Counters & Shift Registers</div>
+      <div class="topic-chip"><span class="t-num">5Q</span>Number Systems & Arithmetic</div>
+      <div class="topic-chip"><span class="t-num">4Q</span>Logic Minimization</div>
+      <div class="topic-chip"><span class="t-num">8Q</span>Advanced Sequential Design</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="cta-card">
+      <h2>READY TO TEST YOURSELF?</h2>
+      <p>70 questions. 90 minutes. Full explanations.<br>Find out what you really know.</p>
+      <button class="btn-cta" onclick="startExam()">Start Exam Now →</button>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>LogicLab CBT · Digital Logic & Design</span>
+    <span>CSC 211 · Sequential Logic · Marcovitz 3rd Ed.</span>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2: EXAM
+══════════════════════════════════════════ -->
+<div id="screen-exam" class="screen">
+  <!-- Top bar -->
+  <div class="exam-topbar">
+    <div class="exam-brand">LogicLab</div>
+    <div class="exam-course">Digital Logic & Design · CSC 211</div>
+    <div class="exam-spacer"></div>
+    <div class="exam-timer">
+      <div class="exam-timer-label">TIME</div>
+      <div id="exam-timer">90:00</div>
+    </div>
+  </div>
+  <div class="exam-progress-strip">
+    <div class="exam-progress-fill" id="exam-prog-fill" style="width:0%"></div>
+  </div>
+
+  <div class="exam-layout">
+    <!-- Sidebar -->
+    <div class="exam-sidebar">
+      <div class="sidebar-title">Question Map</div>
+      <div class="q-palette" id="q-palette"></div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:rgba(59,130,246,.3);border:1.5px solid var(--blue)"></div>
+          Current
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:rgba(59,130,246,.1);border:1.5px solid var(--dim)"></div>
+          Answered
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--ink);border:1.5px solid var(--line)"></div>
+          Unanswered
+        </div>
+      </div>
+
+      <div class="sidebar-stats">
+        <div class="sidebar-stat">
+          <span class="sidebar-stat-label">Answered</span>
+          <span class="sidebar-stat-val" id="stat-answered" style="color:var(--blue)">0</span>
+        </div>
+        <div class="sidebar-stat">
+          <span class="sidebar-stat-label">Remaining</span>
+          <span class="sidebar-stat-val" id="stat-remaining" style="color:var(--muted)">70</span>
+        </div>
+        <div class="sidebar-stat">
+          <span class="sidebar-stat-label">Progress</span>
+          <span class="sidebar-stat-val" id="stat-pct" style="color:var(--gold)">0%</span>
+        </div>
+      </div>
+
+      <button class="btn-submit-sidebar" onclick="confirmSubmit()">SUBMIT EXAM</button>
+    </div>
+
+    <!-- Main -->
+    <div class="exam-main" id="exam-main">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="exam-bottom-nav">
+    <button class="btn-nav" id="btn-prev" onclick="navigate(-1)">◀ Previous</button>
+    <div class="nav-spacer"></div>
+    <div class="nav-q-indicator" id="nav-indicator">1 / 70</div>
+    <div class="nav-spacer"></div>
+    <button class="btn-nav" id="btn-skip" onclick="navigate(1)">Skip ▶</button>
+    <button class="btn-nav primary" id="btn-next" onclick="navigate(1)">Next ▶</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3: RESULTS
+══════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="results-topbar">
+    <div class="nav-brand">
+      <div class="nav-logo">L</div>
+      <div class="nav-name">Logic<span style="color:var(--gold)">Lab</span></div>
+    </div>
+    <div style="margin-left:16px;font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:16px;">Exam Results</div>
+  </div>
+  <div class="results-layout" id="results-layout">
+    <!-- rendered by JS -->
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   QUESTION BANK — 70 QUESTIONS
+═══════════════════════════════════════ */
+const Q = [
+  // ─── BOOLEAN ALGEBRA & LOGIC GATES (8) ───
+  {s:"Boolean Algebra & Gates",q:"Which Boolean expression correctly represents De Morgan's theorem applied to (A · B)?",o:["A' + B'","A' · B'","A + B","(A + B)'"],a:0,e:"De Morgan's: <strong>(A·B)' = A' + B'</strong>. The complement of an AND gate is an OR of complements. Dually, (A+B)' = A'·B'."},
+  {s:"Boolean Algebra & Gates",q:"A NAND gate with inputs A and B produces output Y. Which expression equals Y?",o:["A · B","(A · B)'","A' · B'","A + B"],a:1,e:"NAND = NOT-AND. <strong>Y = (A·B)'</strong>. Output is 0 only when ALL inputs are 1; otherwise 1."},
+  {s:"Boolean Algebra & Gates",q:"What is the dual of the Boolean expression F = A + B · C?",o:["A · (B + C)","A' + B' · C'","A + B + C","A · B + C"],a:0,e:"The dual swaps AND↔OR and 0↔1 (without complementing variables). F = A + B·C → dual = <strong>A · (B + C)</strong>."},
+  {s:"Boolean Algebra & Gates",q:"Using Boolean algebra, simplify: F = A·B + A·B'",o:["A","B","A + B","A' + B"],a:0,e:"<strong>F = A·(B + B') = A·1 = A</strong>. Factor out A, then use complement law: B + B' = 1."},
+  {s:"Boolean Algebra & Gates",q:"How many rows does a truth table for a 4-variable Boolean function have?",o:["4","8","16","32"],a:2,e:"A truth table for <strong>n variables has 2ⁿ rows</strong>. For n=4: 2⁴ = <strong>16 rows</strong>."},
+  {s:"Boolean Algebra & Gates",q:"Simplify: F = A + A'·B",o:["A + B","A·B","B","A'"],a:0,e:"Consensus/covering theorem: <strong>A + A'B = A + B</strong>. Proof: (A+A')(A+B) = 1·(A+B) = A+B."},
+  {s:"Boolean Algebra & Gates",q:"The output of an XNOR gate is 1 when:",o:["Inputs are different","Exactly one input is 1","Inputs are the same","At least one input is 0"],a:2,e:"XNOR (Exclusive-NOR) outputs <strong>1 when both inputs are equal</strong> (00 or 11). It is the complement of XOR."},
+  {s:"Boolean Algebra & Gates",q:"Which logic gate is a universal gate capable of implementing any Boolean function alone?",o:["AND","OR","XOR","NAND"],a:3,e:"<strong>NAND (and NOR)</strong> are universal gates. A NAND alone can build NOT, AND, OR — and therefore any Boolean function. XOR is not universal."},
+
+  // ─── KARNAUGH MAPS (7) ───
+  {s:"Karnaugh Maps",q:"In a 4-variable K-map, a group of 8 cells (octet) eliminates how many variables from the expression?",o:["1","2","3","4"],a:2,e:"A group of 2ⁿ cells eliminates n variables. Group of 8 = 2³ cells → eliminates <strong>3 variables</strong>, leaving a 1-literal term."},
+  {s:"Karnaugh Maps",q:"In K-map minimization, 'don't-care' conditions are used to:",o:["Always force output to 1","Form larger groups and achieve greater simplification","Force output to 0 for invalid inputs","Increase the number of prime implicants"],a:1,e:"Don't-cares (X) can be treated as 0 or 1. We use them as 1s when they help <strong>form larger groups</strong>, giving simpler (fewer literals) minimal expressions."},
+  {s:"Karnaugh Maps",q:"A prime implicant in a K-map is best defined as:",o:["Any group of 1s","The largest valid group of 1s that cannot be absorbed into a larger valid group","The smallest group of 1s","A group covering only a single minterm"],a:1,e:"A <strong>prime implicant</strong> is a maximal group of 1s (size = power of 2, rectangular arrangement) that cannot be expanded into any larger valid group."},
+  {s:"Karnaugh Maps",q:"An essential prime implicant MUST appear in the minimal SOP because:",o:["It is the largest prime implicant","It covers at least one minterm covered by no other prime implicant","It has the fewest literals","It always covers more than 4 minterms"],a:1,e:"An <strong>essential prime implicant</strong> covers at least one minterm that no other prime implicant covers. It must be in every minimal SOP."},
+  {s:"Karnaugh Maps",q:"For F(A,B,C,D) = Σm(0,1,2,3,4,5,6,7), the minimal SOP is:",o:["A'","A","B'","A'B'"],a:0,e:"Minterms 0–7 all have A=0. This octet spans the entire A=0 half of the 4-variable map. Minimal SOP: <strong>F = A'</strong>."},
+  {s:"Karnaugh Maps",q:"POS (Product of Sums) minimization from a K-map is obtained by:",o:["Grouping 1s and writing OR of AND terms","Grouping 0s and writing AND of OR terms","Grouping all don't-cares","Grouping 1s and writing AND of OR terms"],a:1,e:"For POS: <strong>group the 0s</strong> in the K-map. Each group produces a maxterm (sum term). The POS is the product (AND) of all those sum terms."},
+  {s:"Karnaugh Maps",q:"In a 3-variable K-map (A,B,C), what does a group of 4 cells covering minterms 0,1,4,5 simplify to?",o:["B'","A'","C'","B'C'"],a:0,e:"Minterms 0(000),1(001),4(100),5(101) share B=0 regardless of A and C. The only constant variable is B=0, giving <strong>B'</strong>."},
+
+  // ─── COMBINATIONAL CIRCUITS (7) ───
+  {s:"Combinational Circuits",q:"What is the sum output (S) of a half adder with inputs A=1, B=1?",o:["0","1","2","Carry only, Sum=0"],a:0,e:"Half adder: <strong>S = A⊕B = 1⊕1 = 0</strong>; Carry = A·B = 1. Sum output is 0, carry is propagated."},
+  {s:"Combinational Circuits",q:"A full adder's carry-out (Cout) expression is:",o:["A ⊕ B ⊕ Cin","A·B + Cin·(A ⊕ B)","A·B · Cin","A + B + Cin"],a:1,e:"<strong>Cout = A·B + Cin·(A⊕B)</strong>. Also written as A·B + A·Cin + B·Cin. Sum S = A⊕B⊕Cin."},
+  {s:"Combinational Circuits",q:"The main limitation of a 4-bit ripple carry adder is:",o:["Cannot add negative numbers","Carry propagation delay grows linearly with bit-width","Requires more XOR gates than carry look-ahead","Cannot add unsigned numbers"],a:1,e:"In a ripple carry adder, each FA waits for the previous carry-out. <strong>Delay scales linearly with n</strong>. Carry look-ahead adders compute carries in parallel to fix this."},
+  {s:"Combinational Circuits",q:"A 4-to-1 multiplexer has select lines S1=1, S0=0. Which data input is routed to output?",o:["D0","D1","D2","D3"],a:2,e:"Select S1S0 = 10 = decimal 2. A 4:1 MUX routes input <strong>D2</strong> to the output."},
+  {s:"Combinational Circuits",q:"An 8-to-3 priority encoder has I5=1 and I3=1 simultaneously (I7,I6=0). The 3-bit output is:",o:["011","101","110","111"],a:1,e:"I5 has higher priority (higher index = higher priority). Output encodes 5 in binary = <strong>101</strong>."},
+  {s:"Combinational Circuits",q:"Which combinational circuit converts binary to Gray code?",o:["Priority encoder","Binary-to-Gray converter using XOR gates","Parity generator","BCD-to-7-segment decoder"],a:1,e:"Gray code: G[n-1]=B[n-1]; G[i]=B[i+1]⊕B[i]. Implemented with <strong>XOR gates</strong> between adjacent binary bits."},
+  {s:"Combinational Circuits",q:"Propagation delay of a combinational circuit equals:",o:["Total gate count × average delay","Delay along the longest path from input to output","Number of inputs × unit delay","Sum of all gate delays"],a:1,e:"Propagation delay = <strong>the delay of the critical path</strong> — the longest path from any input to any output through all gates."},
+
+  // ─── LATCHES & SR CIRCUITS (7) ───
+  {s:"Latches & SR Circuits",q:"An SR latch (NOR-based) with S=1, R=1 produces:",o:["Q=1, Q̄=0","Q=0, Q̄=1","Q=0, Q̄=0 (forbidden state)","Q=1, Q̄=1"],a:2,e:"S=R=1 forces both NOR outputs to 0, making Q=Q̄=0. This <strong>violates Q≠Q̄</strong> and is the forbidden/invalid state."},
+  {s:"Latches & SR Circuits",q:"In an SR latch (NOR-based), what happens when S=0, R=0?",o:["Q becomes 0","Q becomes 1","Q retains its previous value","Both outputs go to 0"],a:2,e:"S=R=0 is the <strong>hold (memory) state</strong>. Q = Q_prev. The latch remembers its last state."},
+  {s:"Latches & SR Circuits",q:"Why is the D latch called a 'transparent latch'?",o:["Uses transparent CMOS","When CLK=1, D passes directly through to Q","It has no forbidden states","Q always equals D"],a:1,e:"When CLK=1, the D latch is <strong>transparent</strong>: Q = D continuously, as if D is wired directly to Q. When CLK=0, it is opaque and holds Q_prev."},
+  {s:"Latches & SR Circuits",q:"A D latch has CLK=0. The output Q is:",o:["Q = D","Q = D'","Q = Q_prev","Q = 0"],a:2,e:"CLK=0 → D latch is <strong>opaque</strong>. Q retains its previous value Q_prev. The D input is blocked."},
+  {s:"Latches & SR Circuits",q:"A latch is a 'level-sensitive' device. This means:",o:["Responds to rising clock edges only","Output changes based on clock level, not edge","Triggers on falling edges only","Has no clock input"],a:1,e:"<strong>Level-sensitive</strong>: the latch responds while the clock is at a specific level (HIGH or LOW). Flip-flops are edge-triggered (respond only at clock transitions)."},
+  {s:"Latches & SR Circuits",q:"The SR latch has how many stable states?",o:["1","2","3","4"],a:1,e:"The SR latch (and all bistable elements) has exactly <strong>2 stable states</strong>: Q=0,Q̄=1 and Q=1,Q̄=0. This is why it stores 1 bit."},
+  {s:"Latches & SR Circuits",q:"The D latch separates the SR latch's 'what' and 'when' problem by:",o:["Using a NOR gate instead of NAND","Having D control the next state and CLK control when it changes","Removing the forbidden state by design","Connecting S directly to R'"],a:1,e:"D latch: <strong>D controls WHAT</strong> the next state should be; <strong>CLK controls WHEN</strong> the state changes. This clean separation makes circuit design much easier."},
+
+  // ─── FLIP-FLOPS (10) ───
+  {s:"Flip-Flops",q:"What is the characteristic equation of the JK flip-flop?",o:["Q(t+1) = J + K'Q","Q(t+1) = JQ̄ + K'Q","Q(t+1) = J ⊕ K","Q(t+1) = J·Q + K·Q'"],a:1,e:"<strong>Q(t+1) = JQ̄
+
+
+ // ─── NUMBER SYSTEMS (5) ───
+  {s:"Number Systems & Arithmetic",q:"Convert decimal 45 to binary.",o:["101001","101101","101011","101111"],a:1,e:"45 = 32+8+4+1 = 2⁵+2³+2²+2⁰ = <strong>101101</strong>. Verify: 32+8+4+1 = 45 ✓"},
+  {s:"Number Systems & Arithmetic",q:"In 4-bit 2's complement, the decimal value of 1100 is:",o:["-4","-3","12","-12"],a:0,e:"MSB=1 → negative. Invert: 0011. Add 1: 0100 = 4. Value = <strong>-4</strong>. Alternatively: -8+4+0+0 = -4."},
+  {s:"Number Systems & Arithmetic",q:"The hexadecimal number 2F equals which decimal value?",o:["29","47","35","41"],a:1,e:"2F₁₆ = 2×16 + 15×1 = 32 + 15 = <strong>47</strong>."},
+  {s:"Number Systems & Arithmetic",q:"BCD addition 0111 + 0110 (7+6). The BCD result is:",o:["1101","0001 0011","0001 0010","1100"],a:1,e:"7+6=13. Binary: 0111+0110=1101 (invalid BCD, >9). Add correction +0110: 1101+0110 = 1 0011. BCD = <strong>0001 0011</strong> (13)."},
+  {s:"Number Systems & Arithmetic",q:"IEEE 754 single-precision floating point uses an exponent bias of:",o:["64","127","128","255"],a:1,e:"IEEE 754 single-precision: 8-bit exponent, bias = <strong>127</strong> (= 2⁷-1). Stored exponent = actual exponent + 127."},
+
+  // ─── LOGIC MINIMIZATION (4) ───
+  {s:"Logic Minimization",q:"The Quine-McCluskey method is preferred over K-maps when:",o:["Fewer than 4 variables","More than 5-6 variables or algorithmic implementation is needed","Don't-cares are present","SOP is already known"],a:1,e:"K-maps become impractical beyond 5-6 variables. <strong>Quine-McCluskey</strong> is systematic, algorithmic, and suitable for computer implementation at any variable count."},
+  {s:"Logic Minimization",q:"In Quine-McCluskey, two minterms can be combined if they differ in exactly:",o:["All bits","Two bits","One bit","Zero bits"],a:2,e:"Two minterms can be combined if they differ in <strong>exactly one bit</strong>. That bit is replaced by a dash (–), eliminating that variable."},
+  {s:"Logic Minimization",q:"A static-1 hazard in a combinational circuit means:",o:["Output stays at 0 incorrectly","Output momentarily glitches to 0 during a transition that should keep it at 1","Output is stuck at 1 permanently","Circuit has no clock"],a:1,e:"<strong>Static-1 hazard</strong>: output should stay at 1 but briefly dips to 0 (glitch) due to unequal gate delays. Eliminated by adding redundant consensus terms to the SOP."},
+  {s:"Logic Minimization",q:"SOP (Sum of Products) is typically preferred when:",o:["Most outputs are 0","Most outputs are 1 (fewer product terms needed)","Only NAND gates are available","The function has more than 6 variables"],a:1,e:"<strong>SOP</strong> (OR of AND terms) is preferred when the function has more 1-outputs, leading to fewer, simpler product terms. POS is preferred for functions with more 0-outputs."},
+
+  // ─── ADVANCED SEQUENTIAL (8) ───
+  {s:"Advanced Sequential Design",q:"A flip-flop excitation table is used in sequential design to determine:",o:["Required clock frequency","Required flip-flop inputs to achieve a desired state transition","Number of flip-flops needed","Propagation delay of the circuit"],a:1,e:"An <strong>excitation table</strong> maps desired Q→Q_next transitions to required flip-flop inputs (J,K or D or T), used when deriving combinational logic from a state table."},
+  {s:"Advanced Sequential Design",q:"For a JK flip-flop, to transition from Q=1 to Q_next=0, the required inputs are:",o:["J=0, K=0","J=1, K=0","J=X, K=1","J=0, K=X"],a:2,e:"Q=1→Q=0 means RESET. JK excitation table: reset requires <strong>K=1, J=X</strong> (don't care). K=1 forces the reset."},
+  {s:"Advanced Sequential Design",q:"The D flip-flop excitation for transition Q=0 → Q_next=1 requires D =",o:["0","1","X (don't care)","0 or 1"],a:1,e:"D flip-flop: Q_next = D. To go from 0 to 1, need Q_next=1, so <strong>D=1</strong>. D always equals the desired next state — the simplest excitation table."},
+  {s:"Advanced Sequential Design",q:"'Metastability' in a flip-flop circuit refers to:",o:["High-frequency oscillation","Output being neither valid HIGH nor LOW for unpredictable time, due to setup/hold violation","A stable state at low temperature","Both Q and Q̄ being 1"],a:1,e:"<strong>Metastability</strong>: when setup or hold time is violated (e.g. async input crossing clock edge), the FF enters an indeterminate state — output is neither 0 nor 1 — and may take a random time to resolve."},
+  {s:"Advanced Sequential Design",q:"Two states in a sequential machine are equivalent if:",o:["They have the same binary encoding","For every input sequence, they produce identical outputs and lead to equivalent next states","They share the same flip-flop values","They are adjacent in the state diagram"],a:1,e:"State equivalence: for ALL input sequences, equivalent states produce <strong>identical output sequences</strong> and transition to <strong>equivalent next states</strong>. Equivalent states can be merged to reduce hardware."},
+  {s:"Advanced Sequential Design",q:"The clock period T in synchronous design must satisfy T > t_cq + t_logic + t_su because:",o:["To match input data rate","To ensure the FF output propagates through combinational logic and stabilizes at next FF input before the next clock edge","To allow all FFs to reset","To prevent latch-up"],a:1,e:"<strong>t_cq</strong> (clock-to-Q of source FF) + <strong>t_logic</strong> (combinational path) + <strong>t_su</strong> (setup time of destination FF) must all fit within one clock period. Violation causes setup-time failure."},
+  {s:"Advanced Sequential Design",q:"A bistable element (cross-coupled inverters) has two stable states but is impractical because:",o:["It oscillates between states","There are no inputs to control or change the stored state","It consumes too much power","It only works at high voltages"],a:1,e:"Cross-coupled inverters are bistable (Q=0 or Q=1), but <strong>no inputs exist</strong> to control which state — the user cannot set or reset it. Flip-flops and latches add inputs to solve this."},
+  {s:"Advanced Sequential Design",q:"In an SR latch (NOR-based) in state Q=0,Q̄=1, input S momentarily goes to 1 then back to 0. The new state is:",o:["Q=0, Q̄=1 (unchanged)","Q=1, Q̄=0","Q=0, Q̄=0","Q=1, Q̄=1"],a:1,e:"S=1 (with R=0) sets the latch: Q→1, Q̄→0. When S returns to 0 (R still 0 = hold), the latch <strong>holds Q=1, Q̄=0</strong>. This is the memory behavior."},
+];
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let cur=0, answers=new Array(Q.length).fill(-1), revealed=new Array(Q.length).fill(false);
+let timerSecs=90*60, timerInt=null, submitted=false;
+
+/* ═══════════════════════════════════════
+   SCREEN ROUTER
+═══════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function scrollToTopics(){
+  document.getElementById('topics').scrollIntoView({behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════
+   START EXAM
+═══════════════════════════════════════ */
+function startExam(){
+  answers=new Array(Q.length).fill(-1);
+  revealed=new Array(Q.length).fill(false);
+  cur=0; submitted=false; timerSecs=90*60;
+  showScreen('screen-exam');
+  buildPalette();
+  renderQ();
+  startTimer();
+}
+
+/* ═══════════════════════════════════════
+   TIMER
+═══════════════════════════════════════ */
+function startTimer(){
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    timerSecs--;
+    const m=Math.floor(timerSecs/60), s=timerSecs%60;
+    const el=document.getElementById('exam-timer');
+    el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className=timerSecs<300?'danger':timerSecs<600?'warn':'';
+    if(timerSecs<=0){clearInterval(timerInt);doSubmit();}
+  },1000);
+}
+
+/* ═══════════════════════════════════════
+   PALETTE
+═══════════════════════════════════════ */
+function buildPalette(){
+  const p=document.getElementById('q-palette'); p.innerHTML='';
+  Q.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='q-btn';b.id=`qb${i}`;b.textContent=i+1;
+    b.onclick=()=>{cur=i;renderQ();};
+    p.appendChild(b);
+  });
+}
+function updatePalette(){
+  Q.forEach((_,i)=>{
+    const b=document.getElementById(`qb${i}`);
+    if(!b)return;
+    b.className='q-btn';
+    if(i===cur)b.classList.add('current');
+    else if(submitted){
+      if(answers[i]===Q[i].a)b.classList.add('correct-done');
+      else if(answers[i]!==-1)b.classList.add('wrong-done');
+    } else {
+      if(answers[i]!==-1)b.classList.add('done');
+    }
+  });
+  const done=answers.filter(a=>a!==-1).length;
+  const pct=Math.round(done/Q.length*100);
+  document.getElementById('exam-prog-fill').style.width=pct+'%';
+  document.getElementById('stat-answered').textContent=done;
+  document.getElementById('stat-remaining').textContent=Q.length-done;
+  document.getElementById('stat-pct').textContent=pct+'%';
+}
+
+/* ═══════════════════════════════════════
+   RENDER QUESTION
+═══════════════════════════════════════ */
+const KEYS=['A','B','C','D'];
+function renderQ(){
+  const q=Q[cur], main=document.getElementById('exam-main');
+  const isLocked=revealed[cur]||submitted;
+  let optsHTML=q.o.map((opt,i)=>{
+    let cls='option-btn';
+    if(isLocked){
+      cls+=' locked';
+      if(i===q.a)cls+=' correct';
+      else if(answers[cur]===i)cls+=' incorrect';
+    } else {
+      if(answers[cur]===i)cls+=' selected';
+    }
+    const badge=isLocked&&i===q.a?`<span class="opt-badge badge-correct">✓ CORRECT</span>`:
+                  isLocked&&answers[cur]===i&&i!==q.a?`<span class="opt-badge badge-wrong">✗ WRONG</span>`:'';
+    return `<button class="${cls}" onclick="selectOpt(${i})">
+      <span class="opt-label">${KEYS[i]}</span>
+      <span class="opt-text">${opt}</span>
+      ${badge}
+    </button>`;
+  }).join('');
+
+  const expCls=isLocked&&answers[cur]!==-1?'explanation-box visible':'explanation-box';
+
+  main.innerHTML=`
+    <div class="q-section-tag">${q.s}</div>
+    <div class="q-header">
+      <div class="q-num">${String(cur+1).padStart(2,'0')}</div>
+      <div class="q-of">of ${Q.length}</div>
+    </div>
+    <div class="q-box"><div class="q-text">${q.q}</div></div>
+    <div class="options-grid">${optsHTML}</div>
+    <div class="${expCls}">
+      <div class="exp-label">Explanation</div>
+      <div class="exp-text">${q.e}</div>
+    </div>
+  `;
+
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('nav-indicator').textContent=`${cur+1} / ${Q.length}`;
+  document.getElementById('btn-next').style.display=submitted?'none':'';
+  document.getElementById('btn-skip').style.display=submitted?'':'none';
+  updatePalette();
+}
+
+function selectOpt(i){
+  if(revealed[cur]||submitted)return;
+  answers[cur]=i;
+  revealed[cur]=true;
+  renderQ();
+}
+
+function navigate(dir){
+  cur=Math.max(0,Math.min(Q.length-1,cur+dir));
+  renderQ();
+}
+
+/* ═══════════════════════════════════════
+   SUBMIT
+═══════════════════════════════════════ */
+function confirmSubmit(){
+  const unanswered=answers.filter(a=>a===-1).length;
+  if(unanswered>0){
+    if(!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`))return;
+  }
+  doSubmit();
+}
+function doSubmit(){
+  clearInterval(timerInt);
+  submitted=true;
+  buildResults();
+  showScreen('screen-results');
+}
+
+/* ═══════════════════════════════════════
+   RESULTS
+═══════════════════════════════════════ */
+function buildResults(){
+  let correct=0, wrong=0, skipped=0;
+  const sectionMap={};
+  Q.forEach((q,i)=>{
+    if(!sectionMap[q.s])sectionMap[q.s]={total:0,correct:0};
+    sectionMap[q.s].total++;
+    if(answers[i]===q.a){correct++;sectionMap[q.s].correct++;}
+    else if(answers[i]===-1)skipped++;
+    else wrong++;
+  });
+  const pct=Math.round(correct/Q.length*100);
+  const pass=pct>=50;
+
+  // grade
+  let grade,color,verdict,desc;
+  if(pct>=80){grade='A';color='var(--green)';verdict='Excellent Performance!';desc='Outstanding. You have a very strong grasp of Digital Logic & Design fundamentals.';}
+  else if(pct>=70){grade='B';color='#22d3ee';verdict='Good Performance';desc='Well done. You understand most concepts — review the sections you missed.';}
+  else if(pct>=60){grade='C';color='var(--gold)';verdict='Average Performance';desc='Satisfactory. Focus on the weak sections identified below before your exam.';}
+  else if(pct>=50){grade='D';color='var(--amber)';verdict='Below Average — Pass';desc='You passed, but just barely. Dedicate more time to flip-flops, K-maps, and sequential design.';}
+  else{grade='F';color='var(--red)';verdict='Failed — Keep Studying';desc='More preparation needed. Go back to your notes, especially Sequential Circuits and Boolean Algebra.';}
+
+  // SVG ring (r=80 → circumference=502.65)
+  const r=80, circ=2*Math.PI*r, dash=circ*pct/100;
+  const ring=`<svg width="180" height="180" viewBox="0 0 180 180">
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="${color}" stroke-width="12"
+      stroke-dasharray="${dash} ${circ-dash}" stroke-linecap="round"/>
+  </svg>`;
+
+  // section breakdown
+  const breakdown=Object.entries(sectionMap).map(([name,d])=>{
+    const sp=Math.round(d.correct/d.total*100);
+    const barColor=sp>=70?'var(--green)':sp>=50?'var(--gold)':'var(--red)';
+    return `<div class="breakdown-item">
+      <div class="breakdown-name">${name}</div>
+      <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${sp}%;background:${barColor}"></div></div>
+      <div class="breakdown-score" style="color:${barColor}">${d.correct}/${d.total}</div>
+    </div>`;
+  }).join('');
+
+  // review list
+  const reviewRows=Q.map((q,i)=>{
+    const ok=answers[i]===q.a, sk=answers[i]===-1;
+    const cls=sk?'skip':ok?'pass':'fail';
+    const icon=sk?'—':ok?'✓':'✗';
+    const yourAns=sk?'<span class="review-ans-chip chip-skip">Skipped</span>'
+      :ok?`<span class="review-ans-chip chip-correct">${KEYS[answers[i]]}: ${q.o[answers[i]]}</span>`
+         :`<span class="review-ans-chip chip-wrong">${KEYS[answers[i]]}: ${q.o[answers[i]]}</span>`;
+    const correctLine=!ok&&!sk?`<span class="review-ans-chip chip-correct">✓ ${KEYS[q.a]}: ${q.o[q.a]}</span>`:'';
+    return `<div class="review-row ${cls}">
+      <div class="review-num">Q${i+1}</div>
+      <div class="review-content">
+        <div class="review-q">${q.q}</div>
+        <div class="review-answers">${yourAns}${correctLine}</div>
+      </div>
+      <div class="review-status">${icon}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('results-layout').innerHTML=`
+    <div class="result-hero">
+      <div class="result-ring-wrap">
+        <div class="result-ring">
+          ${ring}
+          <div class="result-ring-inner">
+            <div class="result-pct" style="color:${color}">${pct}%</div>
+            <div class="result-pct-label">SCORE</div>
+          </div>
+        </div>
+      </div>
+      <div class="result-info">
+        <div class="result-grade" style="color:${color};-webkit-text-stroke:1px ${color};">${grade}</div>
+        <div class="result-verdict">${verdict}</div>
+        <div class="result-desc">${desc}</div>
+        <div class="result-actions">
+          <button class="btn-result gold" onclick="startExam()">Retake Exam</button>
+          <button class="btn-result primary" onclick="document.getElementById('review-section').scrollIntoView({behavior:'smooth'})">Review Answers</button>
+          <button class="btn-result" onclick="showScreen('screen-landing')">← Home</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--green)">${correct}</div><div class="stat-card-label">Correct</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--red)">${wrong}</div><div class="stat-card-label">Wrong</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--muted)">${skipped}</div><div class="stat-card-label">Skipped</div></div>
+      <div class="stat-card"><div class="stat-card-num" style="color:var(--gold)">${pct}%</div><div class="stat-card-label">Score</div></div>
+    </div>
+    <div class="breakdown-title">PERFORMANCE BY TOPIC</div>
+    <div class="breakdown-list">${breakdown}</div>
+    <div class="review-title" id="review-section">QUESTION REVIEW</div>
+    <div class="review-table">${reviewRows}</div>
+  `;
+}
+</script>
+</body>
+</html>
